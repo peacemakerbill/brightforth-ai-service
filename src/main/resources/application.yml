@@ -31,3 +31,6 @@ ai:
   model: ${AI_MODEL:claude-sonnet-5-5}
   base-url: ${AI_BASE_URL:}
   messages-per-minute: ${AI_MESSAGES_PER_MINUTE:12}
+
+console:
+  enabled: ${CONSOLE_ENABLED:true}
