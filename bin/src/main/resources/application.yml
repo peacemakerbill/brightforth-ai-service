@@ -1,0 +1,36 @@
+server:
+  port: ${SERVER_PORT:9106}
+
+spring:
+  application:
+    name: brightforth-ai-service
+  config:
+    import: "optional:file:.env[.properties]"
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27027/brightforth_ai?replicaSet=rs0&directConnection=true}
+  data:
+    mongodb:
+      auto-index-creation: true
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+
+jwt:
+  secret: ${JWT_SECRET}
+
+internal:
+  api-key: ${INTERNAL_API_KEY}
+
+app:
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+
+ai:
+  provider: ${AI_PROVIDER:anthropic}
+  api-key: ${AI_API_KEY:}
+  model: ${AI_MODEL:claude-sonnet-5-5}
+  base-url: ${AI_BASE_URL:}
+  messages-per-minute: ${AI_MESSAGES_PER_MINUTE:12}
+
+console:
+  enabled: ${CONSOLE_ENABLED:true}
