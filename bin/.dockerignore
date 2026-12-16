@@ -1,7 +1,0 @@
-.git
-.env
-.env.*
-target
-postman
-deploy
-*.log
