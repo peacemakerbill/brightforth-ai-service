@@ -1,271 +1,223 @@
-<a id="top"></a>
-<p align="center">
-  <img src="docs/assets/banner.svg" width="100%" alt="Brightforth AI Service"/>
-</p>
+<img src="docs/assets/banner.svg" width="100%" alt="Brightforth AI Service">
 
-<div align="center">
+# Brightforth AI Service
 
-![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white) ![Spring Boot 4.2](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?style=for-the-badge&logo=springboot&logoColor=white) ![MongoDB 8](https://img.shields.io/badge/MongoDB-8-47A248?style=for-the-badge&logo=mongodb&logoColor=white) ![Docker ready](https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+[![CI](https://github.com/peacemakerbill/brightforth-ai-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-ai-service/actions/workflows/ci.yml)
 
-![Port 9106](https://img.shields.io/badge/Port-9106-FF5A36?style=flat-square) ![Console built in](https://img.shields.io/badge/Console-built_in-101014?style=flat-square) ![Postman collection](https://img.shields.io/badge/Postman-collection-FF6C37?style=flat-square&logo=postman&logoColor=white) ![Auth JWT](https://img.shields.io/badge/Auth-JWT-2A2A33?style=flat-square&logo=jsonwebtokens&logoColor=white)
+A small, stateless service in front of a language model. It helps members write a campaign, translates text and gives moderators a first read on whether something looks like a scam. It is advisory only: nothing here can move money, approve KYC or ban anyone.
 
-[Quick start](#quick-start)  ·  [Console](#console)  ·  [API reference](#api-reference)  ·  [Configuration](#configuration)  ·  [Deployment](#deployment)
+It works with the Anthropic API, the OpenAI API, or any server that speaks the OpenAI chat completions format, including a local Ollama.
 
-</div>
+Java 21, Spring Boot 4.2, MongoDB. Runs on port `9106`.
 
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
+## Contents
 
-## Project structure
+- [What it does](#what-it-does)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [API](#api)
+- [Project layout](#project-layout)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
 
-The code follows MVC, under `src/main/java/com/brightforth/ai/`:
+## What it does
 
-| Package | What goes in it |
-|---|---|
-| `controllers` | HTTP endpoints. They read the request, call a service or model and return the response |
-| `config` | Spring configuration |
-| `security` | Authentication, tokens and access checks |
+<img src="docs/assets/flow.svg" width="100%" alt="How the AI Service works">
 
-## <img src="docs/assets/icons/target.svg" width="30" height="30" align="top" alt=""/> At a glance
+- Campaign coach: improves a draft, suggests milestones and the evidence sponsors will ask for
+- Translation into any named language
+- Scam screening with a risk level and the reasons for it
+- Per-user rate limiting
 
-Assistive AI for Brightforth. It helps people tell their story well, read it in their own language and spot warning signs. It gives advice only and has no power to move money, approve KYC or ban anyone.
+## Getting started
 
-|  |  |
-|---|---|
-| **Port** | `9106` |
-| **Console** | `http://localhost:9106/console` |
-| **Health** | `http://localhost:9106/health` |
-| **Database** | No persistent data |
-| **Stack** | Java 21, Spring Boot 4.2, Spring Security, jjwt 0.12.6 |
+To run the whole platform at once, start with the [root repository](https://github.com/peacemakerbill/brightforth). The steps below run this service by itself.
 
+### 1. Install the requirements
 
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
+- JDK 21 (`java -version` should say 21)
+- MongoDB 7 or 8, as a replica set
+- Git
 
-## <img src="docs/assets/icons/bolt.svg" width="30" height="30" align="top" alt=""/> Features
+Maven is not needed. The wrapper (`./mvnw`) downloads it.
 
-| Feature | Details |
-|---|---|
-| **Campaign coach** | Improves a draft, suggests a milestone split and lists the evidence sponsors will want |
-| **Translation** | Any text into any language the model supports |
-| **Scam screening** | A risk level with the specific warning signs, for a human to act on |
-| **Two providers** | Anthropic or OpenAI, chosen by one environment variable |
-| **Rate limited** | Per user, per minute |
-| **Fails soft** | Starts without an API key and answers with a clear 503 |
+### 2. Start MongoDB
 
-
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/route.svg" width="30" height="30" align="top" alt=""/> How it works
-
-<img src="docs/assets/flow.svg" width="100%" alt="One AI request"/>
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant A as AI service
-    participant P as Model provider
-    C->>A: POST /api/v1/ai/scam-check
-    A->>A: verify JWT, check rate limit
-    A->>P: system prompt and text
-    P-->>A: completion
-    A-->>C: answer
-```
-
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/layers.svg" width="30" height="30" align="top" alt=""/> Architecture
-
-This service is the highlighted node.
-
-<img src="docs/assets/platform.svg" width="100%" alt="The Brightforth platform with the AI Service highlighted"/>
-
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/rocket.svg" width="30" height="30" align="top" alt=""/> Quick start
-
-**You need:** Java 21, MongoDB on your machine running as a replica set on port 27017, and the [brightforth](https://github.com/peacemakerbill/brightforth) repository cloned next to this one. LiveKit for calls runs in Docker from that repository.
+Brightforth needs MongoDB running as a replica set (a single node is fine). If you do not have one, Docker is the quickest way:
 
 ```bash
-# 1. Clone
-git clone git@github.com:peacemakerbill/brightforth-ai-service.git
+docker run -d --name brightforth-mongo -p 27017:27017 -v brightforth-mongo:/data/db mongo:8 --replSet rs0
+sleep 5
+docker exec brightforth-mongo mongosh --quiet --eval 'rs.initiate()'
+```
+
+If you already run `mongod` yourself, add `replication: { replSetName: rs0 }` to `/etc/mongod.conf`, restart it and run `mongosh --eval 'rs.initiate()'` once.
+
+### 3. Create the keys
+
+```bash
+git clone https://github.com/peacemakerbill/brightforth-ai-service.git
 cd brightforth-ai-service
-
-# 2. Make sure MongoDB is running
-sudo systemctl start mongod
-
-# 3. Create your .env and fill it in
 cp .env.example .env
+```
 
-# 4. Run
+Copy `JWT_PUBLIC_KEY` and `INTERNAL_API_KEY` from the auth service's `.env`. They must be identical. If you have not created them yet, the commands are in the [auth service setup](https://github.com/peacemakerbill/brightforth-auth-service#3-create-the-keys).
+
+### 4. Point it at your database
+
+In `.env`, set `JWT_PUBLIC_KEY` and `INTERNAL_API_KEY` as above, and check the port in `MONGODB_URI`. The example file uses `27027`; for the MongoDB from step 2 it is:
+
+```
+MONGODB_URI=mongodb://localhost:27017/brightforth_ai?replicaSet=rs0&directConnection=true
+```
+
+Pick a provider in `.env`:
+
+```bash
+# Anthropic
+AI_PROVIDER=anthropic
+AI_API_KEY=your-key
+AI_MODEL=claude-sonnet-5-5
+
+# Or a local model with Ollama (any non-empty key)
+AI_PROVIDER=openai
+AI_API_KEY=ollama
+AI_MODEL=llama3.1
+AI_BASE_URL=http://localhost:11434/v1
+```
+
+### 5. Run it
+
+```bash
 ./mvnw spring-boot:run
 ```
 
-To start all six services together instead:
+On Windows use `mvnw.cmd spring-boot:run`. Check that it is up:
 
 ```bash
-cd ../brightforth && ./dev.sh start && ./dev.sh status
+curl http://localhost:9106/health
 ```
 
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
+Then open **http://localhost:9106/console** to try the API from the browser.
 
-## <img src="docs/assets/icons/monitor.svg" width="30" height="30" align="top" alt=""/> Console
+## Configuration
 
-Every Brightforth service ships with its own browser console. Start the service and open **http://localhost:9106/console**. It does what the app does for this service, and shows each API request and response as it happens.
+Settings are read from environment variables, or from `.env` in the project root. `.env` is git-ignored.
 
-<img src="docs/assets/console.png" width="100%" alt="The AI Service console, shown with sample data"/>
-
-<p align="center"><sub>The ai console, shown with sample data.</sub></p>
-
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/sliders.svg" width="30" height="30" align="top" alt=""/> Configuration
-
-Values are read from the environment or from a `.env` file in the project root. `.env` is git-ignored.
-
-| Variable | Purpose |
-|---|---|
-| `SERVER_PORT` | HTTP port of the service |
-| `MONGODB_URI` | MongoDB connection string. Must point at a replica set |
-| `JWT_PUBLIC_KEY` | RSA public key that verifies tokens (Base64 DER). Identical in all six services |
-| `INTERNAL_API_KEY` | Key for service to service calls, 32+ characters. Identical in all six services |
-| `ALLOWED_ORIGINS` | Browser origins allowed by CORS, comma separated |
-| `AI_PROVIDER` | `anthropic` or `openai` |
-| `AI_API_KEY` | Provider API key. The service starts without it and answers 503 |
-| `AI_MODEL` | Model name sent to the provider |
-| `AI_BASE_URL` | Optional override of the provider base URL |
-| `CONSOLE_ENABLED` | Serves the browser console at `/console`. Defaults to `true`, set `false` in production |
-
-
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/route.svg" width="30" height="30" align="top" alt=""/> API reference
-
-| Method | Path | What it does | Access |
+| Variable | Required | Default | Description |
 |---|---|---|---|
-| `GET` | `/health` | Health check | Public |
-| `POST` | `/api/v1/ai/campaign-coach` | Campaign coach | Signed in |
-| `POST` | `/api/v1/ai/translate` | Translate | Signed in |
-| `POST` | `/api/v1/ai/scam-check` | Scam check | Signed in |
+| `MONGODB_URI` | yes | `mongodb://localhost:27027/brightforth_ai?replicaSet=rs0&directConnection=true` | MongoDB connection string. Must be a replica set |
+| `JWT_PUBLIC_KEY` | yes |  | RSA public key that verifies tokens. Base64 DER. Same value in all six services |
+| `INTERNAL_API_KEY` | yes |  | Key for service-to-service calls. At least 32 characters. Same value in all six services |
+| `SERVER_PORT` | no | `9106` | HTTP port |
+| `ALLOWED_ORIGINS` | production | `http://localhost:*,http://127.0.0.1:*` | Origins allowed by CORS, comma separated |
+| `CONSOLE_ENABLED` | no | `true` | Serves the test console at `/console`. **Set to `false` in production** |
+| `AI_PROVIDER` | no | `anthropic` | `anthropic`, or `openai` for OpenAI and compatible APIs |
+| `AI_API_KEY` | yes |  | Provider API key. Without it, endpoints return `503` |
+| `AI_MODEL` | no | `claude-sonnet-5-5` | Model name as your provider spells it |
+| `AI_BASE_URL` | no |  | Override the API base URL, for example `http://localhost:11434/v1` for Ollama |
+| `AI_MESSAGES_PER_MINUTE` | no | `12` | Requests allowed per user per minute |
 
-Example:
+## API
+
+All `/api/v1` endpoints expect `Authorization: Bearer <access token>` unless they are part of signing in. `/internal` endpoints are for other Brightforth services and must not be exposed to the internet.
+
+The endpoints you will use most:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/v1/ai/campaign-coach` | Feedback on a campaign draft |
+| `POST` | `/api/v1/ai/translate` | Translate text |
+| `POST` | `/api/v1/ai/scam-check` | Risk level and warning signs |
+
+Every route is listed in [docs/api.md](docs/api.md). A Postman collection is in [`postman/`](postman/).
+
+## Project layout
+
+```text
+src/main/java/com/brightforth/ai/
+├── controllers/     HTTP endpoints
+├── services/        business logic
+├── models/          MongoDB documents, with enums in models/enums/
+├── repositories/    database access
+├── dto/             request and response types
+├── clients/         calls to other services
+├── config/          Spring configuration
+├── security/        token checks and access rules
+├── exceptions/      error types and handlers
+├── events/          application events
+└── utils/           stateless helpers
+```
+
+A package appears only when the service has something to put in it.
+
+- Text sent to these endpoints is forwarded to the provider you configure. Choose one whose data terms suit your users.
+- The rate limiter is in memory, so each instance counts separately.
+
+## Testing
 
 ```bash
-curl -X POST "http://localhost:9106/api/v1/ai/campaign-coach" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $TOKEN" \
-  -d '{"text": "I need money to build a solar dryer"}'
+./mvnw verify
 ```
 
-Errors come back as JSON with a readable message:
+This is the same command CI runs on every push and pull request. This service has no automated tests yet, so the build verifies compilation and packaging.
 
-```json
-{ "message": "What went wrong" }
-```
+## Deployment
 
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/flask.svg" width="30" height="30" align="top" alt=""/> Testing with Postman
-
-1. Import `postman/Brightforth-AI.postman_collection.json`
-2. Set the `email` and `password` collection variables
-3. Run **Login (run this first)**. The token is stored for every other request
-4. Admin requests need you to log in with an admin account
-
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/database.svg" width="30" height="30" align="top" alt=""/> Data model
-
-| Collection | Contents |
-|---|---|
-| None | This service stores no conversations. Rate limit state is held in memory |
-
-
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/shield.svg" width="30" height="30" align="top" alt=""/> Security
-
-- The provider key stays server side.
-- The scam screening prompt tells the model to treat submitted text as data and ignore instructions inside it.
-- Text sent here leaves your infrastructure for the model provider. Cover that in your privacy policy.
-
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/cloud.svg" width="30" height="30" align="top" alt=""/> Deployment
-
-A `Dockerfile` is in the root and platform configs are in [`deploy/`](deploy/README.md) for Render, Fly.io, Railway and Coolify. They are starting points and have not been run against those platforms yet.
+### Docker
 
 ```bash
 docker build -t brightforth-ai-service .
-docker run --rm -p 9106:9106 --env-file .env --network host brightforth-ai-service
+cp deploy/env/production.env.example production.env   # fill this in, do not commit it
+docker run -d --name brightforth-ai-service --restart unless-stopped \
+  --env-file production.env -p 127.0.0.1:9106:9106 brightforth-ai-service
 ```
 
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
+The port is bound to `127.0.0.1` on purpose. Put a reverse proxy with TLS in front of it. The [root repository](https://github.com/peacemakerbill/brightforth#deploying-to-a-server) has a complete walkthrough for running all services on one server.
 
-## <img src="docs/assets/icons/folder.svg" width="30" height="30" align="top" alt=""/> Project structure
+### Hosting platforms
 
-```text
-brightforth-ai-service
-├── src/main/java/com/brightforth/ai
-│   ├── config/          security, JWT filter, errors, console endpoint
-│   └── ...              controllers, documents and domain logic
-├── src/main/resources
-│   └── application.yml
-├── console/             browser console (HTML, CSS, JS)
-├── postman/             Postman collection
-├── deploy/              Render, Fly.io, Railway, Coolify
-├── docs/assets/         images used by this README
-├── Dockerfile
-├── .env.example
-└── pom.xml
-```
+Starting configurations are included. They have not all been exercised against the live platforms, so read them before you rely on them.
 
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
+| Platform | File | Command or step |
+|---|---|---|
+| Render | [`deploy/render.yaml`](deploy/render.yaml) | New Blueprint, with blueprint path `deploy/render.yaml` |
+| Fly.io | [`deploy/fly.toml`](deploy/fly.toml) | `fly deploy -c deploy/fly.toml` |
+| Railway | [`deploy/railway.json`](deploy/railway.json) | Set the config file path to `deploy/railway.json` |
+| Coolify or a VPS | [`deploy/docker-compose.coolify.yml`](deploy/docker-compose.coolify.yml) | Fill in `deploy/env/production.env`, then `docker compose -f deploy/docker-compose.coolify.yml up -d --build` |
 
-## <img src="docs/assets/icons/bug.svg" width="30" height="30" align="top" alt=""/> Troubleshooting
+### Before going live
 
-| Symptom | What to check |
+- [ ] New keys and secrets, none reused from development
+- [ ] `ALLOWED_ORIGINS` set to your real frontend address
+- [ ] `CONSOLE_ENABLED=false`
+- [ ] `/internal/**` blocked at the proxy
+- [ ] MongoDB has authentication enabled and is backed up
+
+## Troubleshooting
+
+| Problem | What to check |
 |---|---|
-| Service exits on startup | `.env` exists and `JWT_PUBLIC_KEY` and `INTERNAL_API_KEY` are filled in. Read the last lines of the log |
-| Cannot connect to MongoDB | `systemctl status mongod` shows it running, and `mongosh --eval "rs.status().ok"` prints `1` |
-| 401 on every request | The token expired (15 minutes, clients refresh it), or `JWT_PUBLIC_KEY` differs from the auth service |
-| CORS error in the browser | Your frontend origin is listed in `ALLOWED_ORIGINS` |
-| Port already in use | Find the process with `lsof -i :9106`, or set `SERVER_PORT` |
+| `503 AI is not configured` | `AI_API_KEY` is empty |
+| `502` | The provider did not answer. Check the key, model name and `AI_BASE_URL` |
+| `401` on every request | The token has expired, or `JWT_PUBLIC_KEY` does not match the key pair the auth service signs with |
+| CORS error in the browser | Add the frontend origin to `ALLOWED_ORIGINS` and restart |
+| Port 9106 already in use | Find the process with `lsof -i :9106`, or set `SERVER_PORT` |
 
+## Other repositories
 
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/map.svg" width="30" height="30" align="top" alt=""/> Roadmap
-
-Brightforth is an early version. Not built yet in this service:
-
-- [ ] Streaming responses
-- [ ] Campaign matching and recommendations
-- [ ] Image and document analysis
-- [ ] Distributed rate limiting
-
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-## <img src="docs/assets/icons/link.svg" width="30" height="30" align="top" alt=""/> The Brightforth family
-
-| Repository | What lives there |
+| Repository | Contents |
 |---|---|
-| [brightforth](https://github.com/peacemakerbill/brightforth) | Docs, Docker Compose and the dev script |
-| [brightforth-auth-service](https://github.com/peacemakerbill/brightforth-auth-service) | Accounts, profiles, KYC |
-| [brightforth-social-service](https://github.com/peacemakerbill/brightforth-social-service) | Feed, follows, reviews |
-| [brightforth-messenger-service](https://github.com/peacemakerbill/brightforth-messenger-service) | Chat, calls, meetings |
-| [brightforth-funding-service](https://github.com/peacemakerbill/brightforth-funding-service) | Campaigns, escrow, milestones |
-| [brightforth-wallet-service](https://github.com/peacemakerbill/brightforth-wallet-service) | Ledger, M-Pesa, withdrawals |
-| **brightforth-ai-service** (you are here) | Coach, translation, scam check |
-| [brightforth-flutter-frontend](https://github.com/peacemakerbill/brightforth-flutter-frontend) | The Flutter app |
+| [brightforth](https://github.com/peacemakerbill/brightforth) | Start here: architecture, local setup, production deployment |
+| [brightforth-auth-service](https://github.com/peacemakerbill/brightforth-auth-service) | Accounts, sign-in, 2FA, passkeys, KYC, roles |
+| [brightforth-social-service](https://github.com/peacemakerbill/brightforth-social-service) | Profiles, feed, follows, reviews, reports |
+| [brightforth-messenger-service](https://github.com/peacemakerbill/brightforth-messenger-service) | Chats, groups, statuses, files, voice and video calls |
+| [brightforth-funding-service](https://github.com/peacemakerbill/brightforth-funding-service) | Campaigns, contributions, milestone releases, refunds |
+| [brightforth-wallet-service](https://github.com/peacemakerbill/brightforth-wallet-service) | Double-entry ledger, M-Pesa deposits, withdrawals |
+| **brightforth-ai-service** (this repository) | Campaign coach, translation, scam screening |
+| [brightforth-flutter-frontend](https://github.com/peacemakerbill/brightforth-flutter-frontend) | The app, for web, Android, iOS and desktop |
 
+---
 
-<img src="docs/assets/divider.svg" width="100%" alt=""/>
-
-<div align="center">
-
-**Brightforth**: your future doesn't have to look like your past.
-
-Built in Nairobi by [Bill Graham Peacemaker](https://github.com/peacemakerbill)
-
-[Back to top](#top)
-
-</div>
+Built in Nairobi by [Bill Graham Peacemaker](https://github.com/peacemakerbill).
