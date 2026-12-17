@@ -15,6 +15,16 @@
 
 <img src="docs/assets/divider.svg" width="100%" alt=""/>
 
+## Project structure
+
+The code follows MVC, under `src/main/java/com/brightforth/ai/`:
+
+| Package | What goes in it |
+|---|---|
+| `controllers` | HTTP endpoints. They read the request, call a service or model and return the response |
+| `config` | Spring configuration |
+| `security` | Authentication, tokens and access checks |
+
 ## <img src="docs/assets/icons/target.svg" width="30" height="30" align="top" alt=""/> At a glance
 
 Assistive AI for Brightforth. It helps people tell their story well, read it in their own language and spot warning signs. It gives advice only and has no power to move money, approve KYC or ban anyone.

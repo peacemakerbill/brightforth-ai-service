@@ -1,4 +1,4 @@
-package com.brightforth.ai.api;
+package com.brightforth.ai.controllers;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

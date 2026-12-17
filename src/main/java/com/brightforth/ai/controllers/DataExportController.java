@@ -1,4 +1,4 @@
-package com.brightforth.ai.config;
+package com.brightforth.ai.controllers;
 
 import java.security.Principal;
 import java.util.ArrayList;

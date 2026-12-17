@@ -1,4 +1,4 @@
-package com.brightforth.ai.config;
+package com.brightforth.ai.controllers;
 
 import java.util.Map;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
