@@ -99,7 +99,7 @@ On Windows use `mvnw.cmd spring-boot:run`. Check that it is up:
 curl http://localhost:9106/health
 ```
 
-Then open **http://localhost:9106/console** to try the API from the browser.
+Then open **http://localhost:9106/console** to try the API from the browser. The same page is also served on its own at **http://localhost:9206** by `./dev.sh start` (Python's `http.server` on the console folder).
 
 ## Configuration
 
