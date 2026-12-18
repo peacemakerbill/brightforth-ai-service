@@ -13,6 +13,7 @@ Java 21, Spring Boot 4.2, MongoDB. Runs on port `9106`.
 ## Contents
 
 - [What it does](#what-it-does)
+- [How it works](#how-it-works)
 - [Getting started](#getting-started)
 - [Configuration](#configuration)
 - [API](#api)
@@ -29,6 +30,24 @@ Java 21, Spring Boot 4.2, MongoDB. Runs on port `9106`.
 - Translation into any named language
 - Scam screening with a risk level and the reasons for it
 - Per-user rate limiting
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+## How it works
+
+The AI service is a thin, stateless layer. It checks who is asking, applies a limit, passes the person's text to a language model and returns the answer. Nothing is stored, and the answers are advice for people to weigh, never decisions.
+
+<img src="docs/assets/seq-ai.svg" width="100%" alt="Sequence: campaign coach, translate and scam check">
+
+| Route | The person sends | The person gets |
+|---|---|---|
+| `/api/v1/ai/campaign-coach` | A draft campaign | Feedback on the draft |
+| `/api/v1/ai/translate` | Text and a language | The translation |
+| `/api/v1/ai/scam-check` | Text to check | A risk level and the warning signs |
+
+### Choosing a model
+
+Set `AI_PROVIDER` to `anthropic`, or to `openai` for OpenAI and any compatible server such as Ollama, and name the model in `AI_MODEL`. Changing provider needs no code change. Without `AI_API_KEY` the endpoints return `503`. The getting started section has the exact values.
 
 ## Getting started
 
