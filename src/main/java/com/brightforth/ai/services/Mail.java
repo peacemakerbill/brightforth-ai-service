@@ -89,6 +89,12 @@ public class Mail {
             case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
             case "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
             case "csv" -> "text/csv";
+            case "png" -> "image/png";
+            case "jpg" -> "image/jpeg";
+            case "gif" -> "image/gif";
+            case "webp" -> "image/webp";
+            case "txt", "log", "md" -> "text/plain";
+            case "json" -> "application/json";
             default -> "application/pdf";
         };
     }

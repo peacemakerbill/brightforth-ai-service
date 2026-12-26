@@ -38,6 +38,9 @@ public class Documents {
     /** The same content in another format or theme. */
     public AiFile remake(String owner, String id, String format, String theme) {
         AiFile old = find(owner, id);
+        if (old.spec == null) {
+            throw new IllegalArgumentException("Only a document the assistant made can be restyled");
+        }
         Map<String, Object> spec = new LinkedHashMap<>(old.spec);
         // A newly picked theme replaces a look that was described earlier.
         if (theme != null && !theme.equals(old.theme)) {
@@ -85,6 +88,7 @@ public class Documents {
         out.put("name", file.name);
         out.put("format", file.format);
         out.put("theme", file.theme);
+        out.put("uploaded", file.uploaded);
         if (file.data != null) {
             out.put("size", file.data.length);
         }

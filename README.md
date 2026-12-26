@@ -50,6 +50,8 @@ The AI service is a thin, stateless layer. It checks who is asking, applies a li
 
 `/api/v1/ai/chat` lets the model use tools. It reads the signed-in person's own records from the other services with their token, so it sees only what they can see, and fields that look secret are removed first. It makes PDF, Word, Excel and CSV files in any of fourteen themes or in a described style, filling tables straight from the records. It drafts emails, which are sent only when the person presses Send. It cannot move money, post or change settings. What it reads is sent to the AI provider you configure.
 
+A message can carry up to five attachments. Pictures and PDFs are sent to the provider as they are, and Word, Excel and text files as their words. Pictures need a model that can see, and PDFs need the `anthropic` provider.
+
 PDF files use the built-in fonts, which cover Latin letters. Word and Excel files keep every script.
 
 ### Choosing a model
@@ -162,6 +164,7 @@ The endpoints you will use most:
 | `GET` | `/api/v1/ai/themes` | Document themes |
 | `GET` | `/api/v1/ai/files` | The person's documents from the last seven days |
 | `GET` | `/api/v1/ai/files/{id}` | Download one |
+| `POST` | `/api/v1/ai/uploads?name=` | Attach a file, sent as the request body: picture (5 MB), PDF, Word or Excel (10 MB), text or CSV (2 MB) |
 | `POST` | `/api/v1/ai/files/{id}/restyle` | The same content in another theme or format |
 | `POST` | `/api/v1/ai/emails` | Send an email the person has reviewed, with their documents |
 

@@ -5,6 +5,9 @@ import com.brightforth.ai.documents.Theme;
 import com.brightforth.ai.models.AiFile;
 import com.brightforth.ai.services.Documents;
 import com.brightforth.ai.services.Mail;
+import com.brightforth.ai.services.Uploads;
+import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -39,9 +42,11 @@ public class FileController {
     private final Documents documents;
     private final Mail mail;
     private final Services services;
+    private final Uploads uploads;
     private final Map<String, Deque<Instant>> sent = new ConcurrentHashMap<>();
 
-    public FileController(Documents documents, Mail mail, Services services) {
+    public FileController(Documents documents, Mail mail, Services services, Uploads uploads) {
+        this.uploads = uploads;
         this.documents = documents;
         this.mail = mail;
         this.services = services;
@@ -57,6 +62,21 @@ public class FileController {
         return documents.recent(me.getName());
     }
 
+    /** An attachment, sent as the plain request body. */
+    @PostMapping("/uploads")
+    public Map<String, Object> upload(Principal me, @RequestParam String name, HttpServletRequest request) throws IOException {
+        // Read no more than the limit, whatever the request says about its size.
+        byte[] data = request.getInputStream().readNBytes(Uploads.LARGEST + 1);
+        if (data.length > Uploads.LARGEST) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That file is too large. The limit is 10 MB");
+        }
+        try {
+            return Documents.describe(uploads.keep(me.getName(), name, data));
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
     @GetMapping("/files/{id}")
     public ResponseEntity<byte[]> download(Principal me, @PathVariable String id) {
         AiFile file = find(me, id);
@@ -69,7 +89,9 @@ public class FileController {
 
     @PostMapping("/files/{id}/restyle")
     public Map<String, Object> restyle(Principal me, @PathVariable String id, @Valid @RequestBody Restyle body) {
-        find(me, id);
+        if (find(me, id).uploaded) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only a document the assistant made can be restyled");
+        }
         return Documents.describe(documents.remake(me.getName(), id, body.format(), body.theme()));
     }
 

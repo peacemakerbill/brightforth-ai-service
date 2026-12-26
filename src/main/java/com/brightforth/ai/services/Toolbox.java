@@ -66,7 +66,7 @@ public class Toolbox {
                 object(Map.of("format", Map.of("type", "string", "enum", Documents.FORMATS), "title", text, "subtitle", text,
                         "theme", text, "style", style, "landscape", Map.of("type", "boolean"),
                         "sections", Map.of("type", "array", "items", section)), "format", "title", "sections")));
-        tools.add(new Tool("list_my_files", "The documents made for this person in the last seven days, with their ids.",
+        tools.add(new Tool("list_my_files", "The documents made for this person and the files they attached in the last seven days, with their ids.",
                 object(Map.of())));
         tools.add(new Tool("draft_email", "Prepare an email, optionally with documents attached. It is NOT sent: the app shows it "
                 + "and the person presses Send. Leave to empty to send to their own address. Never say it was sent.",
