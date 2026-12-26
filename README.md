@@ -46,6 +46,12 @@ The AI service is a thin, stateless layer. It checks who is asking, applies a li
 | `/api/v1/ai/translate` | Text and a language | The translation |
 | `/api/v1/ai/scam-check` | Text to check | A risk level and the warning signs |
 
+### What the chat can do
+
+`/api/v1/ai/chat` lets the model use tools. It reads the signed-in person's own records from the other services with their token, so it sees only what they can see, and fields that look secret are removed first. It makes PDF, Word, Excel and CSV files in any of fourteen themes or in a described style, filling tables straight from the records. It drafts emails, which are sent only when the person presses Send. It cannot move money, post or change settings. What it reads is sent to the AI provider you configure.
+
+PDF files use the built-in fonts, which cover Latin letters. Word and Excel files keep every script.
+
 ### Choosing a model
 
 Set `AI_PROVIDER` to `anthropic`, or to `openai` for OpenAI and any compatible server such as Ollama, and name the model in `AI_MODEL`. Changing provider needs no code change. Without `AI_API_KEY` the endpoints return `503`. The getting started section has the exact values.
@@ -139,6 +145,8 @@ Settings are read from environment variables, or from `.env` in the project root
 | `AI_MODEL` | no | `claude-sonnet-5-5` | Model name as your provider spells it |
 | `AI_BASE_URL` | no |  | Override the API base URL, for example `http://localhost:11434/v1` for Ollama |
 | `AI_MESSAGES_PER_MINUTE` | no | `12` | Requests allowed per user per minute |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | for email | port `587` | SMTP account, the same as the auth service |
+| `SOCIAL_SERVICE_URL`, `MESSENGER_SERVICE_URL`, `FUNDING_SERVICE_URL`, `WALLET_SERVICE_URL` | production | local ports | Where the assistant reads the person's records |
 
 ## <img src="docs/assets/icons/route.svg" width="22" height="22" alt="">&nbsp;API
 
@@ -151,6 +159,11 @@ The endpoints you will use most:
 | `POST` | `/api/v1/ai/campaign-coach` | Feedback on a campaign draft |
 | `POST` | `/api/v1/ai/translate` | Translate text |
 | `POST` | `/api/v1/ai/scam-check` | Risk level and warning signs |
+| `GET` | `/api/v1/ai/themes` | Document themes |
+| `GET` | `/api/v1/ai/files` | The person's documents from the last seven days |
+| `GET` | `/api/v1/ai/files/{id}` | Download one |
+| `POST` | `/api/v1/ai/files/{id}/restyle` | The same content in another theme or format |
+| `POST` | `/api/v1/ai/emails` | Send an email the person has reviewed, with their documents |
 
 All 7 routes are in [docs/api.md](docs/api.md), with who may call each one and the fields of its request body. Each can also be tried from the **All endpoints** tab of the [console](#the-console-and-postman), and a Postman collection with a request for every route is in [`postman/`](postman/).
 

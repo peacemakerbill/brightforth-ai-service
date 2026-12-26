@@ -32,5 +32,13 @@ ai:
   base-url: ${AI_BASE_URL:}
   messages-per-minute: ${AI_MESSAGES_PER_MINUTE:12}
 
+# The same mail account the auth service uses. Without MAIL_HOST the assistant cannot send email.
+mail:
+  host: ${MAIL_HOST:}
+  port: ${MAIL_PORT:587}
+  username: ${MAIL_USERNAME:}
+  password: ${MAIL_PASSWORD:}
+  from: ${MAIL_FROM:}
+
 console:
   enabled: ${CONSOLE_ENABLED:true}
