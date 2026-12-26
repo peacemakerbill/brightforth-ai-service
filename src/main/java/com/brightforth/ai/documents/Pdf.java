@@ -17,6 +17,7 @@ public final class Pdf {
     private final Theme theme;
     private final float wide;
     private final float tall;
+    private Logo logo;
     private final List<StringBuilder> pages = new ArrayList<>();
     private StringBuilder page;
     private float y;
@@ -28,9 +29,11 @@ public final class Pdf {
         newPage();
     }
 
-    public static byte[] of(DocSpec spec, Theme theme) {
+    public static byte[] of(DocSpec spec, Theme theme, Logo logo) {
         Pdf pdf = new Pdf(theme, spec.landscape());
+        pdf.logo = logo;
         pdf.title(spec.title(), spec.subtitle());
+        pdf.drawLogo();
         for (DocSpec.Section s : spec.sections()) {
             pdf.section(s);
         }
@@ -45,7 +48,7 @@ public final class Pdf {
 
     private void title(String title, String subtitle) {
         float room = wide - 2 * MARGIN;
-        List<String> lines = wrap(title, 22, true, room - 24);
+        List<String> lines = wrap(title, 22, true, room - (logo == null ? 24 : 140));
         if ("band".equals(theme.header())) {
             float height = lines.size() * 27 + (subtitle.isBlank() ? 24 : 42);
             box(0, tall - height - 18, wide, height + 18, theme.primary());
@@ -101,7 +104,83 @@ public final class Pdf {
             y -= 5;
         }
         if (!s.columns().isEmpty()) {
-            table(s, room);
+            if (s.chart().isEmpty() || !chart(s, room)) {
+                table(s, room);
+            }
+        }
+    }
+
+    /** The logo sits at the top right of the first page. */
+    private void drawLogo() {
+        if (logo == null) {
+            return;
+        }
+        float h = 38;
+        float w = Math.min(120, h * logo.width() / Math.max(1, logo.height()));
+        h = w * logo.height() / Math.max(1, logo.width());
+        float x = wide - MARGIN - w;
+        float bottom = tall - 24 - h;
+        page = pages.get(0);
+        box(x - 5, bottom - 5, w + 10, h + 10, "FFFFFF");
+        page.append("q ").append(num(w)).append(" 0 0 ").append(num(h)).append(' ').append(num(x)).append(' ')
+                .append(num(bottom)).append(" cm /Logo Do Q\n");
+        page = pages.get(pages.size() - 1);
+    }
+
+    /** Bars for the figures, one colour for each series. A line or pie request is drawn as bars too. */
+    private boolean chart(DocSpec.Section s, float room) {
+        List<List<String>> rows = s.rows();
+        int series = s.columns().size() - 1;
+        if (rows.isEmpty() || rows.size() > 24 || series < 1) {
+            return false;
+        }
+        double most = 0;
+        for (List<String> row : rows) {
+            for (int i = 1; i <= series; i++) {
+                most = Math.max(most, Math.abs(number(row.get(i))));
+            }
+        }
+        if (most == 0) {
+            return false;
+        }
+        float high = 150;
+        keep(high + 50);
+        y -= high + 14;
+        float slot = room / rows.size();
+        float bar = Math.min(34, slot * 0.72f / series);
+        String[] colours = {theme.primary(), theme.accent(), "9CA3AF", "D1D5DB"};
+        for (int r = 0; r < rows.size(); r++) {
+            float x = MARGIN + slot * r + (slot - bar * series) / 2;
+            for (int i = 1; i <= series; i++) {
+                float h = (float) (Math.abs(number(rows.get(r).get(i))) / most * (high - 14));
+                box(x, y, bar - 1, h, colours[(i - 1) % colours.length]);
+                if (series == 1 && rows.size() <= 12) {
+                    text(rows.get(r).get(i), x, y + h + 3, 7.5f, false, "4B5563");
+                }
+                x += bar;
+            }
+            String label = wrap(rows.get(r).get(0), 7.5f, false, slot - 2).get(0);
+            text(label, MARGIN + slot * r + Math.max(1, (slot - measure(label, 7.5f, false)) / 2), y - 11, 7.5f, false, "4B5563");
+        }
+        box(MARGIN, y, room, 0.8f, "9CA3AF");
+        y -= 24;
+        if (series > 1) {
+            float x = MARGIN;
+            for (int i = 1; i <= series; i++) {
+                box(x, y, 8, 8, colours[(i - 1) % colours.length]);
+                text(s.columns().get(i), x + 12, y + 1, 8, false, "1F1F1F");
+                x += 26 + measure(s.columns().get(i), 8, false);
+            }
+            y -= 12;
+        }
+        return true;
+    }
+
+    private static double number(String s) {
+        try {
+            return Double.parseDouble(s.replace(",", ""));
+        } catch (NumberFormatException e) {
+            return 0;
         }
     }
 
@@ -253,17 +332,28 @@ public final class Pdf {
         List<Integer> offsets = new ArrayList<>();
         write(out, "%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
         StringBuilder kids = new StringBuilder();
+        // With a logo its picture is object 5, so the pages start one later.
+        int first = logo == null ? 5 : 6;
         for (int i = 0; i < pages.size(); i++) {
-            kids.append(5 + i * 2).append(" 0 R ");
+            kids.append(first + i * 2).append(" 0 R ");
         }
         object(out, offsets, "<< /Type /Catalog /Pages 2 0 R >>");
         object(out, offsets, "<< /Type /Pages /Count " + pages.size() + " /Kids [" + kids + "] >>");
         for (String name : names) {
             object(out, offsets, "<< /Type /Font /Subtype /Type1 /BaseFont /" + name + " /Encoding /WinAnsiEncoding >>");
         }
+        if (logo != null) {
+            offsets.add(out.size());
+            write(out, offsets.size() + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + logo.width() + " /Height "
+                    + logo.height() + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "
+                    + logo.jpeg().length + " >>\nstream\n");
+            out.write(logo.jpeg(), 0, logo.jpeg().length);
+            write(out, "\nendstream\nendobj\n");
+        }
         for (int i = 0; i < pages.size(); i++) {
             object(out, offsets, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + num(wide) + " " + num(tall)
-                    + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (6 + i * 2) + " 0 R >>");
+                    + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>"
+                    + (logo == null ? "" : " /XObject << /Logo 5 0 R >>") + " >> /Contents " + (first + 1 + i * 2) + " 0 R >>");
             String content = pages.get(i).toString();
             object(out, offsets, "<< /Length " + content.getBytes(LATIN).length + " >>\nstream\n" + content + "endstream");
         }

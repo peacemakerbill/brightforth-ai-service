@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/peacemakerbill/brightforth-ai-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-ai-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9106](https://img.shields.io/badge/Port-9106-4B4B57?labelColor=101014)
 
-A small, stateless service in front of a language model. It helps members write a campaign, translates text and gives moderators a first read on whether something looks like a scam. It is advisory only: nothing here can move money, approve KYC or ban anyone.
+The assistant behind Brightforth AI: saved chats, documents, charts, email drafts, scheduled statements and voice, on top of a language model. It is advisory only: nothing here can move money, approve KYC or ban anyone.
 
 It works with the Anthropic API, the OpenAI API, or any server that speaks the OpenAI chat completions format, including a local Ollama.
 
@@ -27,16 +27,19 @@ Java 21, Spring Boot 4.2, MongoDB. Runs on port `9106`.
 
 <img src="docs/assets/flow.svg" width="100%" alt="How the AI Service works">
 
-- Campaign coach: improves a draft, suggests milestones and the evidence sponsors will ask for
-- Translation into any named language
-- Scam screening with a risk level and the reasons for it
-- Per-user rate limiting
+- Chats that are saved, searched, renamed, pinned and deleted, with answers that appear as they are written and can be stopped
+- Reads the person's own records, within the privacy switches they set
+- Makes PDF, Word, Excel and CSV documents with themes, charts and the person's logo
+- Drafts emails and emails wallet statements on a weekly or monthly schedule
+- Personal settings: tone, length, language, instructions and memory
+- Optional voice typing, reading aloud and web search
+- Campaign coach, translation and scam screening
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## <img src="docs/assets/icons/map.svg" width="22" height="22" alt="">&nbsp;How it works
 
-The AI service is a thin, stateless layer. It checks who is asking, applies a limit, passes the person's text to a language model and returns the answer. Nothing is stored, and the answers are advice for people to weigh, never decisions.
+The service checks who is asking, applies a limit, and passes the conversation to a language model. The model can call tools that read records, make files and offer buttons. Chats, settings, files (for seven days) and schedules are kept in this service's database. Answers are advice for people to weigh, never decisions.
 
 <img src="docs/assets/seq-ai.svg" width="100%" alt="Sequence: campaign coach, translate and scam check">
 
@@ -48,7 +51,7 @@ The AI service is a thin, stateless layer. It checks who is asking, applies a li
 
 ### What the chat can do
 
-`/api/v1/ai/chat` lets the model use tools. It reads the signed-in person's own records from the other services with their token, so it sees only what they can see, and fields that look secret are removed first. It makes PDF, Word, Excel and CSV files in any of fourteen themes or in a described style, filling tables straight from the records. It drafts emails, which are sent only when the person presses Send. It cannot move money, post or change settings. What it reads is sent to the AI provider you configure.
+The app sends a message to `/api/v1/ai/chats/send` and then asks `/api/v1/ai/runs/{id}` for the answer as it grows. The model reads the signed-in person's records from the other services with their token, so it sees only what they can see. Fields that look secret are removed first, and each group of records has its own privacy switch. Messages and calls are off until the person switches them on. It cannot move money, post or change settings: a button opens the right screen of the app and the person completes it there. What it reads is sent to the AI provider you configure.
 
 A message can carry up to five attachments. Pictures and PDFs are sent to the provider as they are, and Word, Excel and text files as their words. Pictures need a model that can see, and PDFs need the `anthropic` provider.
 
@@ -148,6 +151,10 @@ Settings are read from environment variables, or from `.env` in the project root
 | `AI_BASE_URL` | no |  | Override the API base URL, for example `http://localhost:11434/v1` for Ollama |
 | `AI_MESSAGES_PER_MINUTE` | no | `12` | Requests allowed per user per minute |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | for email | port `587` | SMTP account, the same as the auth service |
+| `AI_WEB_SEARCH` | no | `false` | Web search, `anthropic` only. The provider charges per search |
+| `AI_REPORT_TIME_ZONE` | no | `Africa/Nairobi` | When scheduled statements are sent |
+| `SPEECH_API_KEY` | no |  | Switches on voice typing and reading aloud |
+| `SPEECH_BASE_URL`, `SPEECH_MODEL`, `SPEECH_TTS_MODEL`, `SPEECH_VOICE` | no | OpenAI | The speech service and models |
 | `SOCIAL_SERVICE_URL`, `MESSENGER_SERVICE_URL`, `FUNDING_SERVICE_URL`, `WALLET_SERVICE_URL` | production | local ports | Where the assistant reads the person's records |
 
 ## <img src="docs/assets/icons/route.svg" width="22" height="22" alt="">&nbsp;API
@@ -161,6 +168,14 @@ The endpoints you will use most:
 | `POST` | `/api/v1/ai/campaign-coach` | Feedback on a campaign draft |
 | `POST` | `/api/v1/ai/translate` | Translate text |
 | `POST` | `/api/v1/ai/scam-check` | Risk level and warning signs |
+| `POST` | `/api/v1/ai/chats/send` | Send a message and start the answer |
+| `GET` | `/api/v1/ai/runs/{id}` | The answer so far |
+| `POST` | `/api/v1/ai/runs/{id}/stop` | Stop it |
+| `GET` | `/api/v1/ai/chats?q=` | Saved chats, searched |
+| `GET`, `PUT`, `DELETE` | `/api/v1/ai/chats/{id}` | Read, rename, pin or delete one |
+| `GET`, `PUT` | `/api/v1/ai/settings` | The person's choices |
+| `GET`, `POST`, `DELETE` | `/api/v1/ai/schedules` | Scheduled statements |
+| `POST` | `/api/v1/ai/speech/words`, `/speech/aloud` | Voice typing and reading aloud |
 | `GET` | `/api/v1/ai/themes` | Document themes |
 | `GET` | `/api/v1/ai/files` | The person's documents from the last seven days |
 | `GET` | `/api/v1/ai/files/{id}` | Download one |
@@ -168,7 +183,7 @@ The endpoints you will use most:
 | `POST` | `/api/v1/ai/files/{id}/restyle` | The same content in another theme or format |
 | `POST` | `/api/v1/ai/emails` | Send an email the person has reviewed, with their documents |
 
-All 7 routes are in [docs/api.md](docs/api.md), with who may call each one and the fields of its request body. Each can also be tried from the **All endpoints** tab of the [console](#the-console-and-postman), and a Postman collection with a request for every route is in [`postman/`](postman/).
+All routes are in [docs/api.md](docs/api.md), with who may call each one and the fields of its request body. Each can also be tried from the **All endpoints** tab of the [console](#the-console-and-postman), and a Postman collection with a request for every route is in [`postman/`](postman/).
 
 ## <img src="docs/assets/icons/monitor.svg" width="22" height="22" alt="">&nbsp;The console and Postman
 
@@ -184,7 +199,7 @@ The console is a small web page that talks to the service the way the app does. 
 
 **Tabs.** Campaign coach, Translate, Scam check, Chat and Status.
 
-**All endpoints.** The last tab, under the Developer heading, lists every route of this service (7 in all), grouped by area and searchable. Each route shows who may call it, then a form with its path values, query parameters, a sample JSON body or a file picker, and a Send button. The answer appears under the form and in the traffic panel on the right. Deleting and money-moving routes ask first. Routes that need the internal API key have a field for it. Nothing is saved in the page; the list is generated from the controllers when the console is built.
+**All endpoints.** The last tab, under the Developer heading, lists every route of this service, grouped by area and searchable. Each route shows who may call it, then a form with its path values, query parameters, a sample JSON body or a file picker, and a Send button. The answer appears under the form and in the traffic panel on the right. Deleting and money-moving routes ask first. Routes that need the internal API key have a field for it. Nothing is saved in the page; the list is generated from the controllers when the console is built.
 
 ### Postman
 
@@ -263,7 +278,7 @@ Starting configurations are included. They have not all been exercised against t
 | Problem | What to check |
 |---|---|
 | `503 AI is not configured` | `AI_API_KEY` is empty |
-| `502` | The provider did not answer. Check the key, model name and `AI_BASE_URL` |
+| `502` or an error in the chat | The AI log records the provider's status and reason. Check the key, model name, credit and `AI_BASE_URL` |
 | `401` on every request | The token has expired, or `JWT_PUBLIC_KEY` does not match the key pair the auth service signs with |
 | CORS error in the browser | Add the frontend origin to `ALLOWED_ORIGINS` and restart |
 | Port 9106 already in use | Find the process with `lsof -i :9106`, or set `SERVER_PORT` |
@@ -278,7 +293,7 @@ Starting configurations are included. They have not all been exercised against t
 | [brightforth-messenger-service](https://github.com/peacemakerbill/brightforth-messenger-service) | Chats, groups, statuses, files, voice and video calls |
 | [brightforth-funding-service](https://github.com/peacemakerbill/brightforth-funding-service) | Campaigns, contributions, milestone releases, refunds |
 | [brightforth-wallet-service](https://github.com/peacemakerbill/brightforth-wallet-service) | Double-entry ledger, M-Pesa deposits, withdrawals |
-| **brightforth-ai-service** (this repository) | Campaign coach, translation, scam screening |
+| **brightforth-ai-service** (this repository) | The assistant: chats, documents, reports, translation |
 | [brightforth-flutter-frontend](https://github.com/peacemakerbill/brightforth-flutter-frontend) | The app, for web, Android, iOS and desktop |
 
 ---

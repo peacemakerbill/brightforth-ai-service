@@ -114,10 +114,26 @@ public class Services {
         return new ArrayList<>(SOURCES.keySet());
     }
 
+    /** Which privacy switch covers a thing: account, wallet, funding, social or chats. */
+    public static String category(String what) {
+        Source source = SOURCES.get(what);
+        if (source == null) {
+            return "";
+        }
+        return switch (source.service()) {
+            case "auth" -> "account";
+            case "messenger" -> "chats";
+            default -> source.service();
+        };
+    }
+
     /** One line for each thing that can be read, for the assistant's instructions. */
-    public static String guide() {
+    public static String guide(java.util.Set<String> allowed) {
         StringBuilder out = new StringBuilder();
         SOURCES.forEach((name, s) -> {
+            if (!allowed.contains(category(name))) {
+                return;
+            }
             out.append(name).append(": ").append(s.about());
             if (s.path().contains("{id}")) {
                 out.append(" (needs id)");

@@ -148,7 +148,7 @@ public final class Office {
 
     // Word
 
-    public static byte[] docx(DocSpec spec, Theme theme) {
+    public static byte[] docx(DocSpec spec, Theme theme, Logo logo) {
         String font = switch (theme.font()) {
             case "serif" -> "Cambria";
             case "mono" -> "Consolas";
@@ -156,6 +156,9 @@ public final class Office {
         };
         boolean band = "band".equals(theme.header());
         StringBuilder body = new StringBuilder();
+        if (logo != null) {
+            body.append(drawing(logo));
+        }
         String under = "line".equals(theme.header())
                 ? "<w:pBdr><w:bottom w:val=\"single\" w:sz=\"18\" w:space=\"6\" w:color=\"" + theme.accent() + "\"/></w:pBdr>" : "";
         String shade = band ? "<w:shd w:val=\"clear\" w:fill=\"" + theme.primary() + "\"/>" : "";
@@ -190,11 +193,35 @@ public final class Office {
         }
         String size = spec.landscape() ? "<w:pgSz w:w=\"16838\" w:h=\"11906\" w:orient=\"landscape\"/>" : "<w:pgSz w:w=\"11906\" w:h=\"16838\"/>";
         Map<String, String> parts = new LinkedHashMap<>();
-        parts.put("[Content_Types].xml", types(override("/word/document.xml", "wordprocessingml.document.main+xml")));
+        parts.put("[Content_Types].xml", types((logo == null ? "" : "<Default Extension=\"jpeg\" ContentType=\"image/jpeg\"/>")
+                + override("/word/document.xml", "wordprocessingml.document.main+xml")));
         parts.put("_rels/.rels", rels(rel(1, "officeDocument", "word/document.xml")));
         parts.put("word/document.xml", XML + "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>"
                 + body + "<w:sectPr>" + size + "<w:pgMar w:top=\"1000\" w:right=\"1000\" w:bottom=\"1000\" w:left=\"1000\"/></w:sectPr></w:body></w:document>");
-        return zip(parts);
+        if (logo == null) {
+            return zip(parts);
+        }
+        parts.put("word/_rels/document.xml.rels", rels(rel(1, "image", "media/logo.jpeg")));
+        return zip(parts, Map.of("word/media/logo.jpeg", logo.jpeg()));
+    }
+
+    /** The logo as a right aligned picture, 1.3 cm high and no wider than 4 cm. */
+    private static String drawing(Logo logo) {
+        long high = 468000;
+        long across = Math.min(1440000, high * logo.width() / Math.max(1, logo.height()));
+        high = across * logo.height() / Math.max(1, logo.width());
+        String size = "cx=\"" + across + "\" cy=\"" + high + "\"";
+        return "<w:p><w:pPr><w:jc w:val=\"right\"/></w:pPr><w:r><w:drawing>"
+                + "<wp:inline xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\">"
+                + "<wp:extent " + size + "/><wp:docPr id=\"1\" name=\"Logo\"/>"
+                + "<a:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">"
+                + "<a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/picture\">"
+                + "<pic:pic xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\">"
+                + "<pic:nvPicPr><pic:cNvPr id=\"1\" name=\"logo.jpeg\"/><pic:cNvPicPr/></pic:nvPicPr>"
+                + "<pic:blipFill><a:blip xmlns:r=\"" + REL + "\" r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>"
+                + "<pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext " + size + "/></a:xfrm>"
+                + "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>"
+                + "</wp:inline></w:drawing></w:r></w:p>";
     }
 
     private static void paragraph(StringBuilder out, String text, String font, int size, String colour, boolean bold, String props) {
@@ -256,11 +283,20 @@ public final class Office {
     }
 
     private static byte[] zip(Map<String, String> parts) {
+        return zip(parts, Map.of());
+    }
+
+    private static byte[] zip(Map<String, String> parts, Map<String, byte[]> pictures) {
         try (ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
             try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
                 for (Map.Entry<String, String> part : parts.entrySet()) {
                     zip.putNextEntry(new ZipEntry(part.getKey()));
                     zip.write(part.getValue().getBytes(StandardCharsets.UTF_8));
+                    zip.closeEntry();
+                }
+                for (Map.Entry<String, byte[]> picture : pictures.entrySet()) {
+                    zip.putNextEntry(new ZipEntry(picture.getKey()));
+                    zip.write(picture.getValue());
                     zip.closeEntry();
                 }
             }

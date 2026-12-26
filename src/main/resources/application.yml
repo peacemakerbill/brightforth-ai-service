@@ -31,6 +31,16 @@ ai:
   model: ${AI_MODEL:claude-sonnet-5-5}
   base-url: ${AI_BASE_URL:}
   messages-per-minute: ${AI_MESSAGES_PER_MINUTE:12}
+  web-search: ${AI_WEB_SEARCH:false}
+  report-time-zone: ${AI_REPORT_TIME_ZONE:Africa/Nairobi}
+
+# Voice typing and reading aloud. Off without SPEECH_API_KEY.
+speech:
+  api-key: ${SPEECH_API_KEY:}
+  base-url: ${SPEECH_BASE_URL:https://api.openai.com/v1}
+  model: ${SPEECH_MODEL:whisper-1}
+  tts-model: ${SPEECH_TTS_MODEL:tts-1}
+  voice: ${SPEECH_VOICE:alloy}
 
 # The same mail account the auth service uses. Without MAIL_HOST the assistant cannot send email.
 mail:

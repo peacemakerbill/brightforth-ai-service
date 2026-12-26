@@ -74,6 +74,10 @@
     {
       "key": "mpesaCallbackSecret",
       "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
     }
   ],
   "item": [
@@ -227,6 +231,237 @@
             "header": [],
             "url": "{{baseUrl}}/api/v1/ai/status",
             "description": "Lets the app say whether the assistant is switched on, without showing anything about the key."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chat",
+      "item": [
+        {
+          "name": "Chats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/chats",
+            "description": "Who may call: signed in. Saved chats, optionally searched."
+          }
+        },
+        {
+          "name": "Read chat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/chats/{{id}}",
+            "description": "Who may call: signed in. One chat with its messages."
+          }
+        },
+        {
+          "name": "Change chat",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/chats/{{id}}",
+            "description": "Who may call: signed in. Rename or pin a chat.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"New name\",\n  \"pinned\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete chat",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/chats/{{id}}",
+            "description": "Who may call: signed in. Delete one chat."
+          }
+        },
+        {
+          "name": "Delete all chats",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/chats",
+            "description": "Who may call: signed in. Delete every saved chat."
+          }
+        },
+        {
+          "name": "Rate answer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/chats/{{id}}/rating",
+            "description": "Who may call: signed in. Thumbs up or down.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"index\": 1,\n  \"rating\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Send message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/chats/send",
+            "description": "Who may call: signed in. Send a message and start the answer.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"What is my balance?\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Answer so far",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/runs/{{id}}",
+            "description": "Who may call: signed in. The answer as it grows."
+          }
+        },
+        {
+          "name": "Stop answer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/runs/{{id}}/stop",
+            "description": "Who may call: signed in. Stop writing."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/settings",
+            "description": "Who may call: signed in. The person's choices."
+          }
+        },
+        {
+          "name": "Change settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/settings",
+            "description": "Who may call: signed in. Change the fields sent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tone\": \"friendly\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add logo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/logo",
+            "description": "Who may call: signed in. A picture for documents, sent as the body."
+          }
+        },
+        {
+          "name": "Remove logo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/logo",
+            "description": "Who may call: signed in. Remove the logo."
+          }
+        },
+        {
+          "name": "Scheduled reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/schedules",
+            "description": "Who may call: signed in. Statements emailed on a schedule."
+          }
+        },
+        {
+          "name": "Add scheduled report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/schedules",
+            "description": "Who may call: signed in. Weekly or monthly, to your own email.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"period\": \"MONTHLY\",\n  \"format\": \"pdf\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Stop scheduled report",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/schedules/{{id}}",
+            "description": "Who may call: signed in. Stop one."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voice",
+      "item": [
+        {
+          "name": "Voice to words",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/speech/words",
+            "description": "Who may call: signed in. A WAV recording, sent as the body."
+          }
+        },
+        {
+          "name": "Read aloud",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/speech/aloud",
+            "description": "Who may call: signed in. Text to MP3.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hello\"\n}"
+            }
           }
         }
       ]

@@ -7,7 +7,8 @@ import java.util.Map;
 /** What goes into a document: a title and sections of paragraphs and tables. */
 public record DocSpec(String title, String subtitle, boolean landscape, List<Section> sections) {
 
-    public record Section(String heading, List<String> paragraphs, List<String> columns, List<List<String>> rows) {
+    /** A chart is bar, line or pie when the table also holds the figures of a chart, and empty otherwise. */
+    public record Section(String heading, List<String> paragraphs, List<String> columns, List<List<String>> rows, String chart) {
     }
 
     private static final int MOST_SECTIONS = 60;
@@ -48,7 +49,9 @@ public record DocSpec(String title, String subtitle, boolean landscape, List<Sec
                 rows.add(row);
                 rowsLeft--;
             }
-            sections.add(new Section(text(m.get("heading")), paragraphs, columns, rows));
+            String chart = text(m.get("chart"));
+            sections.add(new Section(text(m.get("heading")), paragraphs, columns, rows,
+                    List.of("bar", "line", "pie").contains(chart) ? chart : ""));
         }
         String title = text(args.get("title"));
         return new DocSpec(title.isBlank() ? "Document" : title, text(args.get("subtitle")),
