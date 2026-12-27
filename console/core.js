@@ -1,5 +1,5 @@
 // Shared console runtime: session, API calls with a traffic log, and small UI helpers.
-const PORTS = {auth: 9101, social: 9102, messenger: 9103, funding: 9104, wallet: 9105, ai: 9106, hakikisha: 9110};
+const PORTS = {auth: 9101, social: 9102, messenger: 9103, funding: 9104, wallet: 9105, ai: 9106, hakikisha: 9107};
 const host = location.hostname || 'localhost';
 const url = (svc, path) => `${location.protocol}//${host}:${PORTS[svc]}${path}`;
 // Behind a service the page lives under /console. Served on its own (python3 -m http.server) it is at the root, on the service port plus 100.
