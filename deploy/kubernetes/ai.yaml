@@ -11,14 +11,14 @@ spec:
     matchLabels: {app: ai}
   template:
     metadata:
-      labels: {app: ai, app.kubernetes.io/part-of: brightforth}
+      labels: {app: ai, app.kubernetes.io/part-of: brightsist}
     spec:
       enableServiceLinks: false
       automountServiceAccountToken: false
       securityContext: {runAsNonRoot: true, runAsUser: 65534, runAsGroup: 65534, fsGroup: 65534}
       containers:
         - name: ai
-          image: brightforth/brightforth-ai:local
+          image: brightsist/brightsist-ai:local
           imagePullPolicy: IfNotPresent
           ports:
             - {containerPort: 9106}

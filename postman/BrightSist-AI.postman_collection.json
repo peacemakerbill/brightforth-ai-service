@@ -1,0 +1,484 @@
+{
+  "info": {
+    "name": "BrightSist AI",
+    "description": "brightsist-ai-service on port 9106. Chat, scam check, translation and campaign coach of brightsist-ai-service. Set email and password in the collection variables, run Login first, then call anything. Admin requests need an account with the role shown in each request's description. The internal API key belongs in your local copy only. Requests added from the code say who may call them and, where the answer is a typed object, carry an example of its shape.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9106"
+    },
+    {
+      "key": "authUrl",
+      "value": "http://localhost:9101"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "otherUserId",
+      "value": ""
+    },
+    {
+      "key": "postId",
+      "value": ""
+    },
+    {
+      "key": "conversationId",
+      "value": ""
+    },
+    {
+      "key": "meetingId",
+      "value": ""
+    },
+    {
+      "key": "campaignId",
+      "value": ""
+    },
+    {
+      "key": "depositId",
+      "value": ""
+    },
+    {
+      "key": "withdrawalId",
+      "value": ""
+    },
+    {
+      "key": "internalApiKey",
+      "value": ""
+    },
+    {
+      "key": "mpesaCallbackSecret",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Login (run this first)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{authUrl}}/api/v1/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const r = pm.response.json();",
+              "  pm.collectionVariables.set(\"token\", r.token);",
+              "  pm.collectionVariables.set(\"userId\", r.user.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Campaign coach",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ai/campaign-coach",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"I need money to build a solar dryer\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Translate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ai/translate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Thank you for your support\",\n  \"language\": \"Kiswahili\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Scam check",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ai/scam-check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Send 500 first and I will release your funding\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Ai",
+      "item": [
+        {
+          "name": "Chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messages\": [\n    {\n      \"role\": \"string\",\n      \"content\": \"Hello from Postman\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "A conversation."
+          }
+        },
+        {
+          "name": "Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/status",
+            "description": "Lets the app say whether the assistant is switched on, without showing anything about the key."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chat",
+      "item": [
+        {
+          "name": "Chats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/chats",
+            "description": "Who may call: signed in. Saved chats, optionally searched."
+          }
+        },
+        {
+          "name": "Read chat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/chats/{{id}}",
+            "description": "Who may call: signed in. One chat with its messages."
+          }
+        },
+        {
+          "name": "Change chat",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/chats/{{id}}",
+            "description": "Who may call: signed in. Rename or pin a chat.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"New name\",\n  \"pinned\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete chat",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/chats/{{id}}",
+            "description": "Who may call: signed in. Delete one chat."
+          }
+        },
+        {
+          "name": "Delete all chats",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/chats",
+            "description": "Who may call: signed in. Delete every saved chat."
+          }
+        },
+        {
+          "name": "Rate answer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/chats/{{id}}/rating",
+            "description": "Who may call: signed in. Thumbs up or down.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"index\": 1,\n  \"rating\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Send message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/chats/send",
+            "description": "Who may call: signed in. Send a message and start the answer.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"What is my balance?\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Answer so far",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/runs/{{id}}",
+            "description": "Who may call: signed in. The answer as it grows."
+          }
+        },
+        {
+          "name": "Stop answer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/runs/{{id}}/stop",
+            "description": "Who may call: signed in. Stop writing."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/settings",
+            "description": "Who may call: signed in. The person's choices."
+          }
+        },
+        {
+          "name": "Change settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/settings",
+            "description": "Who may call: signed in. Change the fields sent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tone\": \"friendly\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add logo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/logo",
+            "description": "Who may call: signed in. A picture for documents, sent as the body."
+          }
+        },
+        {
+          "name": "Remove logo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/logo",
+            "description": "Who may call: signed in. Remove the logo."
+          }
+        },
+        {
+          "name": "Scheduled reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/schedules",
+            "description": "Who may call: signed in. Statements emailed on a schedule."
+          }
+        },
+        {
+          "name": "Add scheduled report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/schedules",
+            "description": "Who may call: signed in. Weekly or monthly, to your own email.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"period\": \"MONTHLY\",\n  \"format\": \"pdf\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Stop scheduled report",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/schedules/{{id}}",
+            "description": "Who may call: signed in. Stop one."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voice",
+      "item": [
+        {
+          "name": "Voice to words",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/speech/words",
+            "description": "Who may call: signed in. A WAV recording, sent as the body."
+          }
+        },
+        {
+          "name": "Read aloud",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/speech/aloud",
+            "description": "Who may call: signed in. Text to MP3.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hello\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Privacy",
+      "item": [
+        {
+          "name": "Export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/privacy/export",
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}

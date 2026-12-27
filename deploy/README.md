@@ -1,6 +1,6 @@
-<img src="../docs/assets/banner.svg" width="100%" alt="Brightforth">
+<img src="../docs/assets/banner.svg" width="100%" alt="BrightSist">
 
-# <img src="../docs/assets/icons/cloud.svg" width="28" height="28" alt="">&nbsp;Deploying brightforth-ai-service
+# <img src="../docs/assets/icons/cloud.svg" width="28" height="28" alt="">&nbsp;Deploying brightsist-ai-service
 
 ![Docker image](https://img.shields.io/badge/Docker-image-2563EB?labelColor=101014) ![Render blueprint](https://img.shields.io/badge/Render-blueprint-4B4B57?labelColor=101014) ![Fly.io config](https://img.shields.io/badge/Fly.io-config-4B4B57?labelColor=101014) ![Railway config](https://img.shields.io/badge/Railway-config-4B4B57?labelColor=101014) ![Coolify compose](https://img.shields.io/badge/Coolify-compose-4B4B57?labelColor=101014)
 
@@ -18,6 +18,6 @@ All options build the `Dockerfile` in the repository root. Set the variables fro
 
 These files are a starting point and have not been run against the platforms yet.
 
-Step by step: [all setups](https://github.com/peacemakerbill/brightforth/blob/main/deploy/README.md), [Kubernetes](https://github.com/peacemakerbill/brightforth/blob/main/deploy/kubernetes/README.md), [errors and fixes](https://github.com/peacemakerbill/brightforth/blob/main/deploy/troubleshooting/README.md).
+Step by step: [all setups](https://github.com/peacemakerbill/brightsist/blob/main/deploy/README.md), [Kubernetes](https://github.com/peacemakerbill/brightsist/blob/main/deploy/kubernetes/README.md), [errors and fixes](https://github.com/peacemakerbill/brightsist/blob/main/deploy/troubleshooting/README.md).
 
 Before going live: use new secrets (not the ones from your laptop), set `ALLOWED_ORIGINS` to your real frontend URL, keep `CONSOLE_ENABLED=false`, and never expose `/internal/**` to the internet.

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: brightforth-ai-service
+    name: brightsist-ai-service
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .

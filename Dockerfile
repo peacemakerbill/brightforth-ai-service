@@ -7,7 +7,7 @@ RUN mvn -B -q -DskipTests package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /build/target/brightforth-ai-service-1.0.0.jar app.jar
+COPY --from=build /build/target/brightsist-ai-service-1.0.0.jar app.jar
 USER 65534
 ENV PORT=9106
 EXPOSE 9106

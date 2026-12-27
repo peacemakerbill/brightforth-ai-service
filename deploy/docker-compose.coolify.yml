@@ -1,5 +1,5 @@
 services:
-  brightforth-ai-service:
+  brightsist-ai-service:
     build:
       context: ..
     env_file:

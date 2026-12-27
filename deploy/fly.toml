@@ -1,4 +1,4 @@
-app = "brightforth-ai-service"
+app = "brightsist-ai-service"
 primary_region = "jnb"
 
 [build]

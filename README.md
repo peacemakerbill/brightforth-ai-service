@@ -1,10 +1,10 @@
-<img src="docs/assets/banner.svg" width="100%" alt="Brightforth AI Service">
+<img src="docs/assets/banner.svg" width="100%" alt="BrightSist AI Service">
 
-# <img src="docs/assets/icons/target.svg" width="28" height="28" alt="">&nbsp;Brightforth AI Service
+# <img src="docs/assets/icons/target.svg" width="28" height="28" alt="">&nbsp;BrightSist AI Service
 
-[![CI](https://github.com/peacemakerbill/brightforth-ai-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-ai-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9106](https://img.shields.io/badge/Port-9106-4B4B57?labelColor=101014)
+[![CI](https://github.com/peacemakerbill/brightsist-ai-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightsist-ai-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9106](https://img.shields.io/badge/Port-9106-4B4B57?labelColor=101014)
 
-The assistant behind Brightforth AI: saved chats, documents, charts, email drafts, scheduled statements and voice, on top of a language model. It is advisory only: nothing here can move money, approve KYC or ban anyone.
+The assistant behind BrightSist AI: saved chats, documents, charts, email drafts, scheduled statements and voice, on top of a language model. It is advisory only: nothing here can move money, approve KYC or ban anyone.
 
 It works with the Anthropic API, the OpenAI API, or any server that speaks the OpenAI chat completions format, including a local Ollama.
 
@@ -63,7 +63,7 @@ Set `AI_PROVIDER` to `anthropic`, or to `openai` for OpenAI and any compatible s
 
 ## <img src="docs/assets/icons/rocket.svg" width="22" height="22" alt="">&nbsp;Getting started
 
-To run the whole platform at once, start with the [root repository](https://github.com/peacemakerbill/brightforth). The steps below run this service by itself.
+To run the whole platform at once, start with the [root repository](https://github.com/peacemakerbill/brightsist). The steps below run this service by itself.
 
 ### 1. Install the requirements
 
@@ -75,12 +75,12 @@ Maven is not needed. The wrapper (`./mvnw`) downloads it.
 
 ### 2. Start MongoDB
 
-Brightforth needs MongoDB running as a replica set (a single node is fine). If you do not have one, Docker is the quickest way:
+BrightSist needs MongoDB running as a replica set (a single node is fine). If you do not have one, Docker is the quickest way:
 
 ```bash
-docker run -d --name brightforth-mongo -p 27017:27017 -v brightforth-mongo:/data/db mongo:8 --replSet rs0
+docker run -d --name brightsist-mongo -p 27017:27017 -v brightsist-mongo:/data/db mongo:8 --replSet rs0
 sleep 5
-docker exec brightforth-mongo mongosh --quiet --eval 'rs.initiate()'
+docker exec brightsist-mongo mongosh --quiet --eval 'rs.initiate()'
 ```
 
 If you already run `mongod` yourself, add `replication: { replSetName: rs0 }` to `/etc/mongod.conf`, restart it and run `mongosh --eval 'rs.initiate()'` once.
@@ -88,19 +88,19 @@ If you already run `mongod` yourself, add `replication: { replSetName: rs0 }` to
 ### 3. Create the keys
 
 ```bash
-git clone https://github.com/peacemakerbill/brightforth-ai-service.git
-cd brightforth-ai-service
+git clone https://github.com/peacemakerbill/brightsist-ai-service.git
+cd brightsist-ai-service
 cp .env.example .env
 ```
 
-Copy `JWT_PUBLIC_KEY` and `INTERNAL_API_KEY` from the auth service's `.env`. They must be identical. If you have not created them yet, the commands are in the [auth service setup](https://github.com/peacemakerbill/brightforth-auth-service#3-create-the-keys).
+Copy `JWT_PUBLIC_KEY` and `INTERNAL_API_KEY` from the auth service's `.env`. They must be identical. If you have not created them yet, the commands are in the [auth service setup](https://github.com/peacemakerbill/brightsist-auth-service#3-create-the-keys).
 
 ### 4. Point it at your database
 
 In `.env`, set `JWT_PUBLIC_KEY` and `INTERNAL_API_KEY` as above. `MONGODB_URI` already points at the MongoDB from step 2:
 
 ```
-MONGODB_URI=mongodb://localhost:27017/brightforth_ai?replicaSet=rs0&directConnection=true
+MONGODB_URI=mongodb://localhost:27017/brightsist_ai?replicaSet=rs0&directConnection=true
 ```
 
 Pick a provider in `.env`:
@@ -138,7 +138,7 @@ Settings are read from environment variables, or from `.env` in the project root
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `MONGODB_URI` | yes | `mongodb://localhost:27017/brightforth_ai?replicaSet=rs0&directConnection=true` | MongoDB connection string. Must be a replica set |
+| `MONGODB_URI` | yes | `mongodb://localhost:27017/brightsist_ai?replicaSet=rs0&directConnection=true` | MongoDB connection string. Must be a replica set |
 | `JWT_PUBLIC_KEY` | yes |  | RSA public key that verifies tokens. Base64 DER. Same value in all six services |
 | `INTERNAL_API_KEY` | yes |  | Key for service-to-service calls. At least 32 characters. Same value in all six services |
 | `SERVER_PORT` | no | `9106` | HTTP port |
@@ -159,7 +159,7 @@ Settings are read from environment variables, or from `.env` in the project root
 
 ## <img src="docs/assets/icons/route.svg" width="22" height="22" alt="">&nbsp;API
 
-All `/api/v1` endpoints expect `Authorization: Bearer <access token>` unless they are part of signing in. `/internal` endpoints are for other Brightforth services and must not be exposed to the internet.
+All `/api/v1` endpoints expect `Authorization: Bearer <access token>` unless they are part of signing in. `/internal` endpoints are for other BrightSist services and must not be exposed to the internet.
 
 The endpoints you will use most:
 
@@ -203,7 +203,7 @@ The console is a small web page that talks to the service the way the app does. 
 
 ### Postman
 
-[`postman/Brightforth-AI.postman_collection.json`](postman/Brightforth-AI.postman_collection.json) holds a request for every route of the service, in folders that follow the paths. Import it, then:
+[`postman/BrightSist-AI.postman_collection.json`](postman/BrightSist-AI.postman_collection.json) holds a request for every route of the service, in folders that follow the paths. Import it, then:
 
 1. Open the collection variables. Set `email` and `password` to an account that exists. `baseUrl` is `http://localhost:9106` and `authUrl` is `http://localhost:9101`.
 2. Run **Login (run this first)**. Its test script stores `token` and `userId` for the other requests.
@@ -214,7 +214,7 @@ Path values such as `{{postId}}` are collection variables too: fill them in from
 ## <img src="docs/assets/icons/folder.svg" width="22" height="22" alt="">&nbsp;Project layout
 
 ```text
-src/main/java/com/brightforth/ai/
+src/main/java/com/brightsist/ai/
 ├── controllers/     HTTP endpoints
 ├── services/        business logic
 ├── models/          MongoDB documents, with enums in models/enums/
@@ -246,13 +246,13 @@ This is the same command CI runs on every push and pull request. This service ha
 ### Docker
 
 ```bash
-docker build -t brightforth-ai-service .
+docker build -t brightsist-ai-service .
 cp deploy/env/production.env.example production.env   # fill this in, do not commit it
-docker run -d --name brightforth-ai-service --restart unless-stopped \
-  --env-file production.env -p 127.0.0.1:9106:9106 brightforth-ai-service
+docker run -d --name brightsist-ai-service --restart unless-stopped \
+  --env-file production.env -p 127.0.0.1:9106:9106 brightsist-ai-service
 ```
 
-The port is bound to `127.0.0.1` on purpose. Put a reverse proxy with TLS in front of it. The [root repository](https://github.com/peacemakerbill/brightforth#deploying-to-a-server) has a complete walkthrough for running all services on one server.
+The port is bound to `127.0.0.1` on purpose. Put a reverse proxy with TLS in front of it. The [root repository](https://github.com/peacemakerbill/brightsist#deploying-to-a-server) has a complete walkthrough for running all services on one server.
 
 ### Hosting platforms
 
@@ -287,14 +287,14 @@ Starting configurations are included. They have not all been exercised against t
 
 | Repository | Contents |
 |---|---|
-| [brightforth](https://github.com/peacemakerbill/brightforth) | Start here: architecture, local setup, production deployment |
-| [brightforth-auth-service](https://github.com/peacemakerbill/brightforth-auth-service) | Accounts, sign-in, 2FA, passkeys, KYC, roles |
-| [brightforth-social-service](https://github.com/peacemakerbill/brightforth-social-service) | Profiles, feed, follows, reviews, reports |
-| [brightforth-messenger-service](https://github.com/peacemakerbill/brightforth-messenger-service) | Chats, groups, statuses, files, voice and video calls |
-| [brightforth-funding-service](https://github.com/peacemakerbill/brightforth-funding-service) | Campaigns, contributions, milestone releases, refunds |
-| [brightforth-wallet-service](https://github.com/peacemakerbill/brightforth-wallet-service) | Double-entry ledger, M-Pesa deposits, withdrawals |
-| **brightforth-ai-service** (this repository) | The assistant: chats, documents, reports, translation |
-| [brightforth-flutter-frontend](https://github.com/peacemakerbill/brightforth-flutter-frontend) | The app, for web, Android, iOS and desktop |
+| [brightsist](https://github.com/peacemakerbill/brightsist) | Start here: architecture, local setup, production deployment |
+| [brightsist-auth-service](https://github.com/peacemakerbill/brightsist-auth-service) | Accounts, sign-in, 2FA, passkeys, KYC, roles |
+| [brightsist-social-service](https://github.com/peacemakerbill/brightsist-social-service) | Profiles, feed, follows, reviews, reports |
+| [brightsist-messenger-service](https://github.com/peacemakerbill/brightsist-messenger-service) | Chats, groups, statuses, files, voice and video calls |
+| [brightsist-funding-service](https://github.com/peacemakerbill/brightsist-funding-service) | Campaigns, contributions, milestone releases, refunds |
+| [brightsist-wallet-service](https://github.com/peacemakerbill/brightsist-wallet-service) | Double-entry ledger, M-Pesa deposits, withdrawals |
+| **brightsist-ai-service** (this repository) | The assistant: chats, documents, reports, translation |
+| [brightsist-flutter-frontend](https://github.com/peacemakerbill/brightsist-flutter-frontend) | The app, for web, Android, iOS and desktop |
 
 ---
 

@@ -1,4 +1,4 @@
-/* Brightforth console. The colours, radii and font come from the style chosen under Appearance (see the script in index.html), so the console follows the same four styles, light and dark, as the app. */
+/* BrightSist console. The colours, radii and font come from the style chosen under Appearance (see the script in index.html), so the console follows the same four styles, light and dark, as the app. */
 :root{
   --bg:#F5F7FA;--surface:#FFFFFF;--fill:#EAEFF5;--primary:#0070E0;--accent:#0B5FBF;--text:#0B2545;--muted:#5F6C7B;--line:#E1E7EE;--field:#B9C4D0;
   --card-radius:18px;--input-radius:14px;--sheet-radius:28px;--card-line:var(--line);--field-bg:var(--surface);--field-line:var(--field);

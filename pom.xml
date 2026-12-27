@@ -8,11 +8,11 @@
         <version>4.2.1</version>
         <relativePath/>
     </parent>
-    <groupId>com.brightforth</groupId>
-    <artifactId>brightforth-ai-service</artifactId>
+    <groupId>com.brightsist</groupId>
+    <artifactId>brightsist-ai-service</artifactId>
     <version>1.0.0</version>
-    <name>brightforth-ai-service</name>
-    <description>Brightforth ai service</description>
+    <name>brightsist-ai-service</name>
+    <description>BrightSist ai service</description>
     <properties>
         <java.version>21</java.version>
         <jjwt.version>0.12.6</jjwt.version>
