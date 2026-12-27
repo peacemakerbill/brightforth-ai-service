@@ -42,6 +42,8 @@ public class Engine {
 
     /** A failure with a message that can be shown to the person. */
     public static final class Failed extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
         public Failed(String message) {
             super(message);
         }

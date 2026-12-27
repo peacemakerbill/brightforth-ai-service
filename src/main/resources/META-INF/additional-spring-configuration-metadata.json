@@ -14,6 +14,12 @@
     },
     {
       "name": "console"
+    },
+    {
+      "name": "speech"
+    },
+    {
+      "name": "mail"
     }
   ],
   "properties": [
@@ -74,6 +80,78 @@
       "type": "java.lang.String",
       "description": "Base URL of the auth service. It is polled for signed-out sessions, so a token stops working at once after sign-out. Env: AUTH_SERVICE_URL.",
       "defaultValue": "http://localhost:9101"
+    },
+    {
+      "name": "ai.web-search",
+      "type": "java.lang.Boolean",
+      "description": "Lets the assistant search the web (Anthropic only). Env: AI_WEB_SEARCH.",
+      "defaultValue": false
+    },
+    {
+      "name": "ai.report-time-zone",
+      "type": "java.lang.String",
+      "description": "Time zone of the dates in reports. Env: AI_REPORT_TIME_ZONE.",
+      "defaultValue": "Africa/Nairobi"
+    },
+    {
+      "name": "speech.api-key",
+      "type": "java.lang.String",
+      "description": "Key for voice typing and reading aloud. Empty turns them off. Env: SPEECH_API_KEY.",
+      "defaultValue": ""
+    },
+    {
+      "name": "speech.base-url",
+      "type": "java.lang.String",
+      "description": "Base URL of the speech API. Env: SPEECH_BASE_URL.",
+      "defaultValue": "https://api.openai.com/v1"
+    },
+    {
+      "name": "speech.model",
+      "type": "java.lang.String",
+      "description": "Speech to text model. Env: SPEECH_MODEL.",
+      "defaultValue": "whisper-1"
+    },
+    {
+      "name": "speech.tts-model",
+      "type": "java.lang.String",
+      "description": "Text to speech model. Env: SPEECH_TTS_MODEL.",
+      "defaultValue": "tts-1"
+    },
+    {
+      "name": "speech.voice",
+      "type": "java.lang.String",
+      "description": "Voice used when reading aloud. Env: SPEECH_VOICE.",
+      "defaultValue": "alloy"
+    },
+    {
+      "name": "mail.host",
+      "type": "java.lang.String",
+      "description": "SMTP host. Empty means the assistant cannot send email. Env: MAIL_HOST.",
+      "defaultValue": ""
+    },
+    {
+      "name": "mail.port",
+      "type": "java.lang.Integer",
+      "description": "SMTP port. Env: MAIL_PORT.",
+      "defaultValue": 587
+    },
+    {
+      "name": "mail.username",
+      "type": "java.lang.String",
+      "description": "SMTP username. Env: MAIL_USERNAME.",
+      "defaultValue": ""
+    },
+    {
+      "name": "mail.password",
+      "type": "java.lang.String",
+      "description": "SMTP password. Env: MAIL_PASSWORD.",
+      "defaultValue": ""
+    },
+    {
+      "name": "mail.from",
+      "type": "java.lang.String",
+      "description": "From address of outgoing mail. Env: MAIL_FROM.",
+      "defaultValue": ""
     }
   ],
   "hints": [
