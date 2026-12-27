@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai
+  labels: {app: ai}
+spec:
+  # One copy: uploads, live connections and scheduled jobs are held by the running service.
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: ai}
+  template:
+    metadata:
+      labels: {app: ai, app.kubernetes.io/part-of: brightforth}
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65534, runAsGroup: 65534, fsGroup: 65534}
+      containers:
+        - name: ai
+          image: brightforth/brightforth-ai:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {containerPort: 9106}
+          # Public addresses, and the database, come from this map. k8s.sh writes it.
+          envFrom:
+            - configMapRef: {name: ai-urls, optional: true}
+          env:
+            - {name: AUTH_SERVICE_URL, value: "http://auth:9101"}
+            - {name: SOCIAL_SERVICE_URL, value: "http://social:9102"}
+            - {name: MESSENGER_SERVICE_URL, value: "http://messenger:9103"}
+            - {name: FUNDING_SERVICE_URL, value: "http://funding:9104"}
+            - {name: WALLET_SERVICE_URL, value: "http://wallet:9105"}
+          volumeMounts:
+            - {name: env, mountPath: /app/.env, subPath: .env, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          startupProbe:
+            httpGet: {path: /health, port: 9106}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: 9106}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 9106}
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {memory: 768Mi}
+      volumes:
+        - name: env
+          secret: {secretName: ai-env, defaultMode: 0440}
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai
+spec:
+  selector: {app: ai}
+  ports:
+    - {port: 9106, targetPort: 9106}

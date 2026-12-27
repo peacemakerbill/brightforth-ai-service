@@ -10,6 +10,7 @@ All options build the `Dockerfile` in the repository root. Set the variables fro
 
 | Platform | File | How |
 |---|---|---|
+| Kubernetes | `kubernetes/` | `bash deploy/kubernetes/k8s.sh build`, then `up`. See [the steps](kubernetes/README.md) |
 | Render | `render.yaml` | New Blueprint, set the blueprint path to `deploy/render.yaml`, then add the remaining variables |
 | Fly.io | `fly.toml` | From the repository root: `fly deploy -c deploy/fly.toml` |
 | Railway | `railway.json` | Point the service's config file path at `deploy/railway.json` |
